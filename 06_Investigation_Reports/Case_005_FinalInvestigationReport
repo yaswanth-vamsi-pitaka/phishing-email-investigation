@@ -1,0 +1,35 @@
+# CASE-005 – Final Investigation Report
+
+## Incident Summary
+A phishing email impersonating Brazil's "Desenrola Brasil 2026 - GOV BR" debt-relief program urged the recipient (`phishing@pot`) to click `CONSULTAR CPF` before `04 DE SETEMBRO DE 2026` using a deceptive `@` link pointing to `67.186.202.64.host.secureserver.net`.
+
+## Investigation Performed
+- Examined the `From:` header (`Notificacao Desenrola Brasil <consultardebitos@desenrolabrasil640146044>`) and ran MXToolbox lookups on `desenrolabrasil640146044`.
+- Noted the malformed sender domain lacking a top-level domain and reviewed the external sending IP (`172.104.112.46`).
+- Decoded the HTML body and analyzed the `CONSULTAR CPF` link structure (`@` host confusion and `?email=phishing@pot` parameter).
+- Identified the target URL, destination hostname `67.186.202.64.host.secureserver.net`, associated IP `64.202.186.67`, and sending IP `172.104.112.46` for VirusTotal and PhishTank checks.
+
+## Key Findings
+1. **Header & DNS Analysis:** MXToolbox found no server/MX/SPF/DMARC records for `desenrolabrasil640146044` because it lacks a valid top-level domain, confirming a forged/malformed `From` address paired with external relay IP `172.104.112.46`.
+2. **Content Analysis:** The HTML email impersonated a government debt-relief program with up to "90% OFF" CPF claims, an urgency deadline (`04 DE SETEMBRO DE 2026`), and a `CONSULTAR CPF` button using `hotmail.com-desenrolabrasil459947118@67.186.202.64.host.secureserver.net/br/?email=phishing@pot`.
+3. **IOC Extraction:** Extracted the full URL, real destination host `67[.]186[.]202[.]64[.]host[.]secureserver[.]net`, embedded IP `64.202.186.67`, sending IP `172.104.112.46`, and sender `consultardebitos@desenrolabrasil640146044`.
+4. **Threat Intelligence:** The `@` trick puts decoy text (`hotmail.com-desenrolabrasil...`) before `@` while routing to `67.186.202.64.host.secureserver.net`; live VirusTotal detection ratios and PhishTank status for the exact URL/host were not yet recorded in our notes.
+
+## Final Classification
+Malicious
+
+## Severity
+High – Government/financial impersonation lure, a deceptive `@` URL targeting Brazilian CPF/account details with the recipient's email pre-filled, and a non-existent sender domain in DNS.
+
+## Recommended Actions
+- Block `67.186.202.64.host.secureserver.net`, `64.202.186.67`, sending IP `172.104.112.46`, the full URL, and `consultardebitos@desenrolabrasil640146044` across email and web controls.
+- Search mail logs for other recipients who received "Desenrola Brasil" messages or similar lures.
+- Check web/proxy logs to see if any users clicked the `CONSULTAR CPF` link.
+- If any user submitted CPF, login, or personal details, initiate incident response immediately.
+- Escalate to L2 if any user clicked the link or if broader targeting is found.
+
+## Analyst Conclusion
+Even without the final scan numbers pasted in yet, the combination of a non-existent `From` domain (`desenrolabrasil640146044`), government debt-relief bait, and a classic `@` host-confusion link sending users to `67.186.202.64.host.secureserver.net` makes this a clear credential/PII phishing attempt. Blocking the infrastructure and checking for clicks is the right immediate step.
+
+## Investigation Limitations
+- Exact live VirusTotal detection ratios/vendor verdicts and PhishTank lookup results for Case 005 were not recorded in our earlier notes.
